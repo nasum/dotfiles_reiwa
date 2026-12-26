@@ -1,6 +1,8 @@
 alias open="xdg-open"
 
-fpath=(/home/linuxbrew/.linuxbrew/share/zsh-completions $fpath)
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+  fpath=(/home/linuxbrew/.linuxbrew/share/zsh-completions $fpath)
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+fi
 
-export PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
+path+=(/usr/lib/dart/bin(N-/))
