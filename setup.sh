@@ -7,7 +7,12 @@ src_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 backup_dir="$HOME/.dotfiles_backup/$(date +%Y%m%d-%H%M%S)"
 
 echo 'setup dotfiles'
-for name in .zshrc .zprofile .gitconfig .tmux.conf .spacemacs; do
+files=(.zshrc ".zshrc_$(uname)" .zprofile .gitconfig .tmux.conf .spacemacs)
+if [[ "$(uname)" == Darwin ]]; then
+  files+=(.tmux.conf.osx)
+fi
+
+for name in "${files[@]}"; do
   src="$src_dir/$name"
   dest="$HOME/$name"
 

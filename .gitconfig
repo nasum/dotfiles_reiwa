@@ -12,11 +12,11 @@
 	delete-merged-branch = "!git for-each-ref --merged HEAD --format='%(refname:short)' refs/heads | grep -vxE 'main|master|develop' | grep -vxF \"$(git branch --show-current)\" | xargs -r git branch -d"
 	bt = "branch -v --sort=authordate"
 	open = !hub browse -- pull/$(git symbolic-ref --short HEAD)
-  ch = checkout
-  chb = checkout -b
-  m = checkout master
-  co = checkout
-  current-branch = ! git branch | grep -e '^\\* ' | sed -e 's/^\\* //g'
+  	ch = checkout
+  	chb = checkout -b
+  	m = checkout master
+  	co = checkout
+  	current-branch = ! git branch | grep -e '^\\* ' | sed -e 's/^\\* //g'
 	force-pull = !git fetch && git reset --hard origin/$(git current-branch)
 	st = "status --ignore-submodules=dirty"
 [ghq]
@@ -25,10 +25,6 @@
 	diff = auto
 	status = auto
 	branch = auto
-
-
-[includeIf "gitdir:~/src/github.com/scouty-inc/"]
-  path = ~/.gitconfig-work
 [credential "https://github.com"]
 	helper = 
 	helper = !/opt/homebrew/bin/gh auth git-credential
