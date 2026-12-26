@@ -53,20 +53,54 @@ if "$links_only"; then
 fi
 
 # 未インストールのツールを入れる
-if [[ ! -d ~/.zplug ]]; then
-  git clone https://github.com/zplug/zplug ~/.zplug
-fi
+work_dir="$(mktemp -d)"
+trap 'rm -rf "$work_dir"' EXIT
 
-if [[ ! -d ~/.tfenv ]]; then
-  git clone https://github.com/tfutils/tfenv.git ~/.tfenv
+sha256() {
+  if command -v sha256sum >/dev/null; then
+    sha256sum "$1"
+  else
+    shasum -a 256 "$1"
+  fi | cut -d' ' -f1
+}
+
+# インストーラーを保存し、SHA-256が一致したときだけ実行する
+# usage: run_installer <url> <sha256> [args...]
+run_installer() {
+  local url="$1" expected="$2" file="$work_dir/installer.sh" actual
+  shift 2
+  curl --proto '=https' --tlsv1.2 -fsSL -o "$file" "$url"
+  actual="$(sha256 "$file")"
+  if [[ "$actual" != "$expected" ]]; then
+    echo "SHA-256が一致しないため中止します: $url" >&2
+    echo "  expected: $expected" >&2
+    echo "  actual:   $actual" >&2
+    return 1
+  fi
+  sh "$file" "$@"
+}
+
+if [[ ! -d ~/.zplug ]]; then
+  # 版は.zshrcの指定に合わせる
+  zplug_commit="$(sed -nE 's|^ *zplug "zplug/zplug", at:([0-9a-f]{40}).*|\1|p' "$src_dir/.zshrc")"
+  git clone https://github.com/zplug/zplug "$work_dir/zplug"
+  git -C "$work_dir/zplug" checkout --quiet "$zplug_commit"
+  mv "$work_dir/zplug" ~/.zplug
 fi
 
 if [[ ! -d ~/.cargo ]]; then
-  curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path
+  # rustup 1.29.4
+  RUSTUP_VERSION=1.29.4 run_installer \
+    https://raw.githubusercontent.com/rust-lang/rustup/373310ae71a2ec150a7f14f039c244fbfec90cb3/rustup-init.sh \
+    ebecdaf415e016c8f33721c5f8fddcd6bfb50e35a571113ff581baa9de4283a1 \
+    -y --no-modify-path
 fi
 
 if [[ ! -d ~/.deno ]]; then
-  curl -fsSL https://deno.land/install.sh | sh -s -- -y --no-modify-path
+  run_installer \
+    https://raw.githubusercontent.com/denoland/deno_install/41d4676f8677ec16449b9e2303e7bd52ed81f03b/install.sh \
+    9c1a4a0ab8ec6c7e81ec7e4d82465693dc197e65632fec646d703a096b981778 \
+    -y --no-modify-path v2.9.10
 fi
 
 echo 'done'
