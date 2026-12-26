@@ -1,65 +1,51 @@
-# check install
-if [[ ! -d ~/.zplug ]];then
-  git clone https://github.com/zplug/zplug ~/.zplug
-fi
+# plugin (zplug本体はsetup.shでインストールする)
+if [[ -f ~/.zplug/init.zsh ]]; then
+  source ~/.zplug/init.zsh
 
-if [[ ! -d ~/.anyenv ]];then
-  git clone https://github.com/anyenv/anyenv ~/.anyenv
-fi
+  zplug 'zplug/zplug', hook-build:'zplug --self-manage'
 
-if [[ ! -d ~/.tfenv ]];then
-  git clone https://github.com/tfutils/tfenv.git ~/.tfenv
-fi
+  zplug "zsh-users/zsh-autosuggestions"
+  zplug "mollifier/cd-gitroot"
+  zplug "zsh-users/zsh-history-substring-search"
+  zplug "zsh-users/zsh-completions"
+  zplug "mollifier/anyframe"
+  zplug "agkozak/zsh-z"
 
-if [[ ! -d ~/.cargo ]];then
-  curl https://sh.rustup.rs -sSf | sh
-fi
-
-if [[ ! -d ~/.deno ]];then
-  curl -fsSL https://deno.land/x/install/install.sh | sh  
-fi
-
-source ~/.zplug/init.zsh
-
-zplug 'zplug/zplug', hook-build:'zplug --self-manage'
-
-# install plugin
-zplug "dracula/zsh", as:theme
-zplug "zsh-users/zsh-autosuggestions"
-zplug "mollifier/cd-gitroot"
-zplug "zsh-users/zsh-history-substring-search"
-zplug "zsh-users/zsh-completions"
-zplug "mollifier/anyframe"
-zplug "agkozak/zsh-z"
-
-# Install plugins if there are plugins that have not been installed
-if ! zplug check --verbose; then
-  printf "Install? [y/N]: "
-  if read -q; then
-    echo; zplug install
+  # Install plugins if there are plugins that have not been installed
+  if ! zplug check --verbose; then
+    printf "Install? [y/N]: "
+    if read -q; then
+      echo; zplug install
+    fi
   fi
-fi
-# Then, source plugins and add commands to $PATH
-zplug load --verbose
 
-source ~/.zplug/repos/zsh-users/zsh-autosuggestions/zsh-autosuggestions.zsh
+  # Then, source plugins and add commands to $PATH (compinitもここで実行される)
+  zplug load
+else
+  echo "zplug is not installed. Run setup.sh"
+  autoload -Uz compinit
+  compinit
+fi
 
 # export
 #export LANGUAGE="ja_JP.UTF-8"
 #export LANG="${LANGUAGE}"
 #export LC_ALL="${LANGUAGE}"
-export PATH="$HOME/bin:$PATH"
-export PATH="$HOME/.anyenv/bin:$PATH"
-export PATH="$HOME/.tfenv/bin:$PATH"
 export EDITOR="emacs"
 #export EDITOR='emacsclient -a "" -t'
 export GOPATH=$HOME
-export PATH=$PATH:$GOPATH/bin
-export PATH="$HOME/.z:$PATH"
-export PATH="$PATH:/usr/lib/dart/bin"
+export DENO_INSTALL="$HOME/.deno"
 
-export PATH="$HOME/.cargo/bin:$PATH"
-export PATH="$HOME/.yarn/bin:$PATH"
+## 重複を除き、存在するディレクトリだけをPATHに追加する
+typeset -U path PATH
+path=(
+  $HOME/.local/bin(N-/)
+  $DENO_INSTALL/bin(N-/)
+  $HOME/.cargo/bin(N-/)
+  $HOME/.tfenv/bin(N-/)
+  $GOPATH/bin(N-/)
+  $path
+)
 
 ## history
 export HISTFILE=${HOME}/.zsh_history
@@ -79,10 +65,6 @@ setopt share_history
 ## prompt colors
 autoload -Uz colors
 colors
-
-## auto complete
-autoload -Uz compinit
-compinit
 
 ## emacs keybind
 bindkey -e
@@ -105,8 +87,6 @@ setopt list_types
 
 autoload -Uz vcs_info
 
-ZSH_THEME="dracula"
-
 # anyframe
 bindkey '^R' anyframe-widget-execute-history
 bindkey '^]' anyframe-widget-cd-ghq-repository
@@ -116,7 +96,6 @@ alias ls="ls --color=auto"
 alias ll='ls -ltr'
 alias la="ls -lhAF --color=auto"
 alias gr="cd-gitroot"
-alias demacs="emacs -q -l ~/.emacs.dev/init.el"
 alias E='emacsclient -a "" -t'
 alias ekill='emacsclient -e "(kill-emacs)"'
 # prompt
@@ -131,18 +110,10 @@ PROMPT="%{${fg[yellow]}%}%~%{${reset_color}%}
 RPROMPT="%{${fg[blue]}%}[%* %D]%{${reset_color}%}"
 RPROMPT='%{${fg[yellow]}%}${vcs_info_msg_0_}%{${reset_color}%}'$RPROMPT
 
-# setup anyenv
-eval "$(anyenv init -)"
-
 echo "Start Zsh"
 
-eval "$(direnv hook zsh)"
+(( $+commands[direnv] )) && eval "$(direnv hook zsh)"
 
-function git(){hub "$@"}
-
-# Deno
-export DENO_INSTALL="$HOME/.deno"
-export PATH="$DENO_INSTALL/bin:$PATH"
-export PATH="$HOME/.local/bin:$PATH"
+(( $+commands[hub] )) && function git(){hub "$@"}
 
 [ -f ~/.zshrc_`uname`  ] && . ~/.zshrc_`uname`

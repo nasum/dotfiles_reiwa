@@ -7,7 +7,7 @@ src_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 backup_dir="$HOME/.dotfiles_backup/$(date +%Y%m%d-%H%M%S)"
 
 echo 'setup dotfiles'
-files=(.zshrc ".zshrc_$(uname)" .zprofile .gitconfig .tmux.conf .spacemacs)
+files=(.zshrc ".zshrc_$(uname)" .zprofile .gitconfig .tmux.conf)
 if [[ "$(uname)" == Darwin ]]; then
   files+=(.tmux.conf.osx)
 fi
@@ -31,4 +31,22 @@ for name in "${files[@]}"; do
   ln -s "$src" "$dest"
   echo "link:   $dest -> $src"
 done
+
+# 未インストールのツールを入れる
+if [[ ! -d ~/.zplug ]]; then
+  git clone https://github.com/zplug/zplug ~/.zplug
+fi
+
+if [[ ! -d ~/.tfenv ]]; then
+  git clone https://github.com/tfutils/tfenv.git ~/.tfenv
+fi
+
+if [[ ! -d ~/.cargo ]]; then
+  curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path
+fi
+
+if [[ ! -d ~/.deno ]]; then
+  curl -fsSL https://deno.land/install.sh | sh -s -- -y --no-modify-path
+fi
+
 echo 'done'
