@@ -67,7 +67,7 @@ export PATH="$HOME/.yarn/bin:$PATH"
 
 ## history
 export HISTFILE=${HOME}/.zsh_history
-export HISTSIZE=1000
+export HISTSIZE=100000
 export SAVEHIST=100000
 
 ### 重複を記録しない
@@ -75,6 +75,9 @@ setopt hist_ignore_dups
 
 ### 開始と終了を記録
 setopt EXTENDED_HISTORY
+
+### 複数のシェルで履歴を共有する
+setopt share_history
 
 # zsh setting
 ## prompt colors
@@ -117,7 +120,7 @@ alias ls="ls --color=auto"
 alias ll='ls -ltr'
 alias la="ls -lhAF --color=auto"
 alias gr="cd-gitroot"
-alias open="xdg-open"
+[[ "$OSTYPE" == linux* ]] && alias open="xdg-open"
 alias demacs="emacs -q -l ~/.emacs.dev/init.el"
 alias E='emacsclient -a "" -t'
 alias ekill='emacsclient -e "(kill-emacs)"'
@@ -145,3 +148,4 @@ function git(){hub "$@"}
 # Deno
 export DENO_INSTALL="$HOME/.deno"
 export PATH="$DENO_INSTALL/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"

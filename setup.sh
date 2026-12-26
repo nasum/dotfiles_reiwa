@@ -1,7 +1,29 @@
 #!/bin/bash
+# dotfiles を ~ にシンボリックリンクする。
+# 既存のファイルは ~/.dotfiles_backup/<日時>/ に退避する。
+set -euo pipefail
+
+src_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+backup_dir="$HOME/.dotfiles_backup/$(date +%Y%m%d-%H%M%S)"
+
 echo 'setup dotfiles'
-cp ./.zshrc ~/.zshrc
-cp ./.gitconfig ~/.gitconfig
-cp ./.tmux.conf ~/.tmux.conf
-cp ./.spacemacs ~/.spacemacs
+for name in .zshrc .zprofile .gitconfig .tmux.conf .spacemacs; do
+  src="$src_dir/$name"
+  dest="$HOME/$name"
+
+  # すでにリンク済み(またはリポジトリ自体が ~)なら何もしない
+  if [[ "$src" -ef "$dest" ]]; then
+    echo "skip:   $dest"
+    continue
+  fi
+
+  if [[ -e "$dest" || -L "$dest" ]]; then
+    mkdir -p "$backup_dir"
+    mv "$dest" "$backup_dir/"
+    echo "backup: $dest -> $backup_dir/$name"
+  fi
+
+  ln -s "$src" "$dest"
+  echo "link:   $dest -> $src"
+done
 echo 'done'
