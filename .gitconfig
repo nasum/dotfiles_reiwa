@@ -31,3 +31,6 @@
 [credential "https://gist.github.com"]
 	helper = 
 	helper = !/opt/homebrew/bin/gh auth git-credential
+# このマシンだけの設定(リポジトリでは管理しない)
+[include]
+	path = ~/.gitconfig.local

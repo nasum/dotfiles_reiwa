@@ -117,3 +117,7 @@ echo "Start Zsh"
 (( $+commands[hub] )) && function git(){hub "$@"}
 
 [ -f ~/.zshrc_`uname`  ] && . ~/.zshrc_`uname`
+
+# このマシンだけの設定や秘密情報(リポジトリでは管理しない)
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+true

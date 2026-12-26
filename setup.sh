@@ -3,6 +3,16 @@
 # 既存のファイルは ~/.dotfiles_backup/<日時>/ に退避する。
 set -euo pipefail
 
+links_only=false
+case "${1:-}" in
+  '') ;;
+  --links-only) links_only=true ;;
+  *)
+    echo "usage: $0 [--links-only]" >&2
+    exit 1
+    ;;
+esac
+
 src_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 backup_dir="$HOME/.dotfiles_backup/$(date +%Y%m%d-%H%M%S)"
 
@@ -31,6 +41,16 @@ for name in "${files[@]}"; do
   ln -s "$src" "$dest"
   echo "link:   $dest -> $src"
 done
+
+# commit前とpush前に秘密情報を検査する
+if [[ -e "$src_dir/.git" ]]; then
+  git -C "$src_dir" config core.hooksPath .githooks
+fi
+
+if "$links_only"; then
+  echo 'done'
+  exit 0
+fi
 
 # 未インストールのツールを入れる
 if [[ ! -d ~/.zplug ]]; then
