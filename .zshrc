@@ -72,6 +72,9 @@ setopt hist_ignore_dups
 ### 開始と終了を記録
 setopt EXTENDED_HISTORY
 
+### 複数のシェルで履歴を共有する
+setopt share_history
+
 # zsh setting
 ## prompt colors
 autoload -Uz colors
@@ -140,5 +143,6 @@ function git(){hub "$@"}
 # Deno
 export DENO_INSTALL="$HOME/.deno"
 export PATH="$DENO_INSTALL/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
 [ -f ~/.zshrc_`uname`  ] && . ~/.zshrc_`uname`

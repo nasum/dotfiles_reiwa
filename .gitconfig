@@ -9,7 +9,7 @@
 [alias]
 	lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
 	graph = log --graph --all --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit --date=relative
-	delete-merged-branch = "branch --merged | grep -v develop | grep -v master | xargs git branch -D"
+	delete-merged-branch = "!git for-each-ref --merged HEAD --format='%(refname:short)' refs/heads | grep -vxE 'main|master|develop' | grep -vxF \"$(git branch --show-current)\" | xargs -r git branch -d"
 	bt = "branch -v --sort=authordate"
 	open = !hub browse -- pull/$(git symbolic-ref --short HEAD)
   	ch = checkout
@@ -25,3 +25,9 @@
 	diff = auto
 	status = auto
 	branch = auto
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
