@@ -2,14 +2,15 @@
 if [[ -f ~/.zplug/init.zsh ]]; then
   source ~/.zplug/init.zsh
 
-  zplug 'zplug/zplug', hook-build:'zplug --self-manage'
+  # 版はコミットIDで固定する。更新は update-plugins.sh で行う
+  zplug "zplug/zplug", at:3ed49f859ce185dcf8f7bc8b14445f9cd5ed2963, hook-build:'zplug --self-manage'
 
-  zplug "zsh-users/zsh-autosuggestions"
-  zplug "mollifier/cd-gitroot"
-  zplug "zsh-users/zsh-history-substring-search"
-  zplug "zsh-users/zsh-completions"
-  zplug "mollifier/anyframe"
-  zplug "agkozak/zsh-z"
+  zplug "zsh-users/zsh-autosuggestions", at:ae315ded4dba10685dbbafbfa2ff3c1aefeb490d
+  zplug "mollifier/cd-gitroot", at:a1d59511eba2b99935635b2efef00f8d2363aecd
+  zplug "zsh-users/zsh-history-substring-search", at:0f80b8eb3368b46e5e573c1d91ae69eb095db3fb
+  zplug "zsh-users/zsh-completions", at:8def5f15835f294ec6a1bf220fb330efddbe2575
+  zplug "mollifier/anyframe", at:598675303044df8e9d04722f3adff4f63a238922
+  zplug "agkozak/zsh-z", at:a00ea49ff1e11637c479697beafd8514c1720579
 
   # Install plugins if there are plugins that have not been installed
   if ! zplug check --verbose; then
@@ -42,7 +43,6 @@ path=(
   $HOME/.local/bin(N-/)
   $DENO_INSTALL/bin(N-/)
   $HOME/.cargo/bin(N-/)
-  $HOME/.tfenv/bin(N-/)
   $GOPATH/bin(N-/)
   $path
 )
