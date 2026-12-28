@@ -1,6 +1,20 @@
-.envrc
-.node-version
-\#*\#
-.\#*
-venv/
-docker-compose.override.yaml
+# 許可リスト方式: すべて無視し、管理するものだけを明示的に許可する。
+# 新しいファイルを管理するときは、ここに1行追加する。
+/*
+
+!/.dockerignore
+!/.gitconfig
+!/.githooks/
+!/.github/
+!/.gitignore
+!/.tmux.conf
+!/.tmux.conf.osx
+!/.zprofile
+!/.zshrc
+!/.zshrc_Darwin
+!/.zshrc_Linux
+!/Dockerfile
+!/README.md
+!/check.sh
+!/setup.sh
+!/start.sh
